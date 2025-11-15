@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Prediction System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e63946;
+            --secondary: #f1faee;
+            --accent: #a8dadc;
+            --dark: #1d3557;
+            --light: #f8f9fa;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary);
+            color: var(--dark);
+            margin: 0;
+            padding: 0;
+        }
+        
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: none;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background-color: #c1121f;
+        }
+        
+        .btn-outline-primary {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--dark);
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 30px;
+        }
+        
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .heart-icon {
+            color: var(--primary);
+        }
+        
+        .sidebar {
+            background-color: var(--dark);
+            color: white;
+            min-height: 100vh;
+            padding-top: 20px;
+        }
+        
+        .sidebar .nav-link {
+            color: white;
+            padding: 10px 20px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: var(--primary);
+        }
+        
+        .content-area {
+            padding: 20px;
+        }
+        
+        .prediction-result {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .low-risk {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .high-risk {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .data-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+        
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="container">
+        <div class="login-container card">
+            <div class="card-body text-center">
+                <h1 class="mb-4"><i class="fas fa-heartbeat heart-icon"></i> Heart Disease Prediction</h1>
+                <p class="text-muted mb-4">Select your login type</p>
+                
+                <ul class="nav nav-tabs nav-justified mb-4" id="loginTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="admin-tab" data-bs-toggle="tab" data-bs-target="#admin" type="button" role="tab">Admin Login</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="user-tab" data-bs-toggle="tab" data-bs-target="#user" type="button" role="tab">User Login</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="loginTabsContent">
+                    <!-- Admin Login -->
+                    <div class="tab-pane fade show active" id="admin" role="tabpanel">
+                        <form id="adminLoginForm">
+                            <div class="mb-3">
+                                <label for="adminUsername" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="adminUsername" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="adminPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="adminPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Login as Admin</button>
+                        </form>
+                    </div>
+                    
+                    <!-- User Login -->
+                    <div class="tab-pane fade" id="user" role="tabpanel">
+                        <form id="userLoginForm">
+                            <div class="mb-3">
+                                <label for="userUsername" class="form-label">Username</label>
+                                <input type="text" class="form-control" id="userUsername" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="userPassword" class="form-label">Password</label>
+                                <input type="password" class="form-control" id="userPassword" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Login as User</button>
+                            <button type="button" id="registerBtn" class="btn btn-outline-primary w-100">Register</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="container-fluid d-none">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <h4 class="text-center mb-4">Admin Panel</h4>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-section="addDoctor"><i class="fas fa-user-md me-2"></i> Add Doctor</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="addTrainingData"><i class="fas fa-database me-2"></i> Add Training Data</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="viewUsers"><i class="fas fa-users me-2"></i> View Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="viewDoctors"><i class="fas fa-user-md me-2"></i> View Doctors</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="viewTrainingData"><i class="fas fa-table me-2"></i> View Training Data</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-section="viewFeedback"><i class="fas fa-comments me-2"></i> View Feedback</a>
+                    </li>
+                    <li class="nav-item mt-4">
+                        <a class="nav-link" href="#" id="adminLogout"><i class="fas fa-sign-out-alt me-2"></i> Logout</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 content-area">
+                <h2 class="mb-4">Admin Dashboard</h2>
+                
+                <!-- Add Doctor Section -->
+                <div id="addDoctor" class="content-section">
+                    <div class="form-section">
+                        <h3><i class="fas fa-user-md me-2"></i> Add Doctor</h3>
+                        <form id="addDoctorForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="doctorId" class="form-label">Doctor ID</label>
+                                        <input type="text" class="form-control" id="doctorId" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="doctorAddress" class="form-label">Address</label>
+                                        <input type="text" class="form-control" id="doctorAddress" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="doctorMobile" class="form-label">Mobile Phone</label>
+                                        <input type="tel" class="form-control" id="doctorMobile" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="doctorEmail" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="doctorEmail" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="doctorAge" class="form-label">Age</label>
+                                        <input type="number" class="form-control" id="doctorAge" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="doctorGender" class="form-label">Gender</label>
+                                        <select class="form-control" id="doctorGender" required>
+                                            <option value="">Select Gender</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="doctorSpecialization" class="form-label">Specialization</label>
+                                        <input type="text" class="form-control" id="doctorSpecialization" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Submit</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Add Training Data Section -->
+                <div id="addTrainingData" class="content-section d-none">
+                    <div class="form-section">
+                        <h3><i class="fas fa-database me-2"></i> Add Training Data</h3>
+                        <form id="addTrainingDataForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="bmi" class="form-label">BMI</label>
+                                        <input type="number" step="0.1" class="form-control" id="bmi" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="smoking" class="form-label">Smoking</label>
+                                        <select class="form-control" id="smoking" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="alcoholDrinking" class="form-label">Alcohol Drinking</label>
+                                        <select class="form-control" id="alcoholDrinking" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="stroke" class="form-label">Stroke</label>
+                                        <select class="form-control" id="stroke" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="physicalHealth" class="form-label">Physical Health (days)</label>
+                                        <input type="number" class="form-control" id="physicalHealth" min="0" max="30" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="mentalHealth" class="form-label">Mental Health (days)</label>
+                                        <input type="number" class="form-control" id="mentalHealth" min="0" max="30" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="diffWalking" class="form-label">Difficulty Walking</label>
+                                        <select class="form-control" id="diffWalking" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="sex" class="form-label">Sex</label>
+                                        <select class="form-control" id="sex" required>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="ageCategory" class="form-label">Age Category</label>
+                                        <select class="form-control" id="ageCategory" required>
+                                            <option value="18-24">18-24</option>
+                                            <option value="25-29">25-29</option>
+                                            <option value="30-34">30-34</option>
+                                            <option value="35-39">35-39</option>
+                                            <option value="40-44">40-44</option>
+                                            <option value="45-49">45-49</option>
+                                            <option value="50-54">50-54</option>
+                                            <option value="55-59">55-59</option>
+                                            <option value="60-64">60-64</option>
+                                            <option value="65-69">65-69</option>
+                                            <option value="70-74">70-74</option>
+                                            <option value="75-79">75-79</option>
+                                            <option value="80 or older">80 or older</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="physicalActivity" class="form-label">Physical Activity</label>
+                                        <select class="form-control" id="physicalActivity" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="genHealth" class="form-label">General Health</label>
+                                        <select class="form-control" id="genHealth" required>
+                                            <option value="Excellent">Excellent</option>
+                                            <option value="Very good">Very good</option>
+                                            <option value="Good">Good</option>
+                                            <option value="Fair">Fair</option>
+                                            <option value="Poor">Poor</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="sleepTime" class="form-label">Sleep Time (hours)</label>
+                                        <input type="number" class="form-control" id="sleepTime" min="0" max="24" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="target" class="form-label">Target (Heart Disease)</label>
+                                        <select class="form-control" id="target" required>
+                                            <option value="0">No</option>
+                                            <option value="1">Yes</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h5 class="mt-4">Additional Health Conditions</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="asthma" class="form-label">Asthma</label>
+                                        <select class="form-control" id="asthma" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="kidneyDisease" class="form-label">Kidney Disease</label>
+                                        <select class="form-control" id="kidneyDisease" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="skinCancer" class="form-label">Skin Cancer</label>
+                                        <select class="form-control" id="skinCancer" required>
+                                            <option value="No">No</option>
+                                            <option value="Yes">Yes</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Race</label>
+                                        <div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="raceAsian" value="Asian">
+                                                <label class="form-check-label" for="raceAsian">Asian</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="raceBlack" value="Black">
+                                                <label class="form-check-label" for="raceBlack">Black</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="raceHispanic" value="Hispanic">
+                                                <label class="form-check-label" for="raceHispanic">Hispanic</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="raceOther" value="Other">
+                                                <label class="form-check-label" for="raceOther">Other</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="raceWhite" value="White">
+                                                <label class="form-check-label" for="raceWhite">White</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Diabetic</label>
+                                        <div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="diabeticNo" value="No">
+                                                <label class="form-check-label" for="diabeticNo">No</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="diabeticYes" value="Yes">
+                                                <label class="form-check-label" for="diabeticYes">Yes</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="diabeticPregnancy" value="During pregnancy">
+                                                <label class="form-check-label" for="diabeticPregnancy">During pregnancy</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary mt-3">Add Training Data</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- View Users Section -->
+                <div id="viewUsers" class="content-section d-none">
+                    <h3><i class="fas fa-users me-2"></i> View Users</h3>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive data-table">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>User ID</th>
+                                            <th>Username</th>
+                                            <th>Email</th>
+                                            <th>Registration Date</th>
+                                            <th>Last Login</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <!-- Users will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Doctors Section -->
+                <div id="viewDoctors" class="content-section d-none">
+                    <h3><i class="fas fa-user-md me-2"></i> View Doctors</h3>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive data-table">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Doctor ID</th>
+                                            <th>Specialization</th>
+                                            <th>Email</th>
+                                            <th>Mobile</th>
+                                            <th>Age</th>
+                                            <th>Gender</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="doctorsTableBody">
+                                        <!-- Doctors will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Training Data Section -->
+                <div id="viewTrainingData" class="content-section d-none">
+                    <h3><i class="fas fa-table me-2"></i> View Training Data</h3>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive data-table">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>BMI</th>
+                                            <th>Smoking</th>
+                                            <th>Alcohol</th>
+                                            <th>Stroke</th>
+                                            <th>Physical Health</th>
+                                            <th>Mental Health</th>
+                                            <th>Difficulty Walking</th>
+                                            <th>Sex</th>
+                                            <th>Age Category</th>
+                                            <th>Target</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="trainingDataTableBody">
+                                        <!-- Training data will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- View Feedback Section -->
+                <div id="viewFeedback" class="content-section d-none">
+                    <h3><i class="fas fa-comments me-2"></i> View Feedback</h3>
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="feedbackList">
+                                <!-- Feedback will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="container d-none">
+        <div class="dashboard-container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-heartbeat heart-icon"></i> Heart Disease Prediction</h1>
+                <button id="userLogout" class="btn btn-outline-primary"><i class="fas fa-sign-out-alt me-2"></i>Logout</button>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h3 class="card-title">Check Your Heart Health</h3>
+                            <p class="card-text">Fill out the form below to assess your risk of heart disease.</p>
+                            
+                            <form id="predictionForm">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="userBMI" class="form-label">BMI</label>
+                                            <input type="number" step="0.1" class="form-control" id="userBMI" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userSmoking" class="form-label">Smoking</label>
+                                            <select class="form-control" id="userSmoking" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userAlcohol" class="form-label">Alcohol Drinking</label>
+                                            <select class="form-control" id="userAlcohol" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userStroke" class="form-label">Stroke History</label>
+                                            <select class="form-control" id="userStroke" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userPhysicalHealth" class="form-label">Physical Health (days in last 30)</label>
+                                            <input type="number" class="form-control" id="userPhysicalHealth" min="0" max="30" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userMentalHealth" class="form-label">Mental Health (days in last 30)</label>
+                                            <input type="number" class="form-control" id="userMentalHealth" min="0" max="30" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="userDiffWalking" class="form-label">Difficulty Walking</label>
+                                            <select class="form-control" id="userDiffWalking" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userSex" class="form-label">Sex</label>
+                                            <select class="form-control" id="userSex" required>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userAgeCategory" class="form-label">Age Category</label>
+                                            <select class="form-control" id="userAgeCategory" required>
+                                                <option value="18-24">18-24</option>
+                                                <option value="25-29">25-29</option>
+                                                <option value="30-34">30-34</option>
+                                                <option value="35-39">35-39</option>
+                                                <option value="40-44">40-44</option>
+                                                <option value="45-49">45-49</option>
+                                                <option value="50-54">50-54</option>
+                                                <option value="55-59">55-59</option>
+                                                <option value="60-64">60-64</option>
+                                                <option value="65-69">65-69</option>
+                                                <option value="70-74">70-74</option>
+                                                <option value="75-79">75-79</option>
+                                                <option value="80 or older">80 or older</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userPhysicalActivity" class="form-label">Physical Activity</label>
+                                            <select class="form-control" id="userPhysicalActivity" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userGenHealth" class="form-label">General Health</label>
+                                            <select class="form-control" id="userGenHealth" required>
+                                                <option value="Excellent">Excellent</option>
+                                                <option value="Very good">Very good</option>
+                                                <option value="Good">Good</option>
+                                                <option value="Fair">Fair</option>
+                                                <option value="Poor">Poor</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userSleepTime" class="form-label">Sleep Time (hours)</label>
+                                            <input type="number" class="form-control" id="userSleepTime" min="0" max="24" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <h5 class="mt-3">Additional Health Information</h5>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="userAsthma" class="form-label">Asthma</label>
+                                            <select class="form-control" id="userAsthma" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userKidneyDisease" class="form-label">Kidney Disease</label>
+                                            <select class="form-control" id="userKidneyDisease" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userSkinCancer" class="form-label">Skin Cancer</label>
+                                            <select class="form-control" id="userSkinCancer" required>
+                                                <option value="No">No</option>
+                                                <option value="Yes">Yes</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Race</label>
+                                            <div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userRace" id="userRaceAsian" value="Asian" required>
+                                                    <label class="form-check-label" for="userRaceAsian">Asian</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userRace" id="userRaceBlack" value="Black">
+                                                    <label class="form-check-label" for="userRaceBlack">Black</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userRace" id="userRaceHispanic" value="Hispanic">
+                                                    <label class="form-check-label" for="userRaceHispanic">Hispanic</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userRace" id="userRaceOther" value="Other">
+                                                    <label class="form-check-label" for="userRaceOther">Other</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userRace" id="userRaceWhite" value="White">
+                                                    <label class="form-check-label" for="userRaceWhite">White</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label">Diabetic</label>
+                                            <div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userDiabetic" id="userDiabeticNo" value="No" required>
+                                                    <label class="form-check-label" for="userDiabeticNo">No</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userDiabetic" id="userDiabeticYes" value="Yes">
+                                                    <label class="form-check-label" for="userDiabeticYes">Yes</label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="userDiabetic" id="userDiabeticPregnancy" value="During pregnancy">
+                                                    <label class="form-check-label" for="userDiabeticPregnancy">During pregnancy</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Check Heart Health</button>
+                            </form>
+                            
+                            <div id="predictionResult" class="prediction-result d-none">
+                                <!-- Prediction result will be shown here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card mb-4">
+                        <div class="card-body text-center">
+                            <i class="fas fa-heart feature-icon"></i>
+                            <h5 class="card-title">Heart Health Tips</h5>
+                            <p class="card-text">Maintain a healthy lifestyle to reduce your risk of heart disease.</p>
+                            <ul class="text-start">
+                                <li>Eat a balanced diet</li>
+                                <li>Exercise regularly</li>
+                                <li>Avoid smoking</li>
+                                <li>Limit alcohol consumption</li>
+                                <li>Manage stress</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-stethoscope feature-icon"></i>
+                            <h5 class="card-title">Consult a Doctor</h5>
+                            <p class="card-text">If you have concerns about your heart health, consult with a healthcare professional.</p>
+                            <button class="btn btn-outline-primary">Find a Doctor</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal fade" id="registrationModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">User Registration</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registrationForm">
+                        <div class="mb-3">
+                            <label for="regUsername" class="form-label">Username</label>
+                            <input type="text" class="form-control" id="regUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="regEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regConfirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="regConfirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data storage
+        let doctors = [];
+        let trainingData = [];
+        let users = [
+            { id: 1, username: 'user1', email: 'user1@example.com', regDate: '2023-01-15', lastLogin: '2023-10-20' },
+            { id: 2, username: 'user2', email: 'user2@example.com', regDate: '2023-02-20', lastLogin: '2023-10-18' }
+        ];
+        let feedback = [
+            { id: 1, user: 'user1', message: 'Great tool! Helped me understand my risk factors.', date: '2023-09-15' },
+            { id: 2, user: 'user2', message: 'The prediction was accurate based on my medical history.', date: '2023-10-05' }
+        ];
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const adminDashboard = document.getElementById('adminDashboard');
+        const userDashboard = document.getElementById('userDashboard');
+        const adminLoginForm = document.getElementById('adminLoginForm');
+        const userLoginForm = document.getElementById('userLoginForm');
+        const registrationModal = new bootstrap.Modal(document.getElementById('registrationModal'));
+        const registrationForm = document.getElementById('registrationForm');
+        const registerBtn = document.getElementById('registerBtn');
+        const adminLogout = document.getElementById('adminLogout');
+        const userLogout = document.getElementById('userLogout');
+        const addDoctorForm = document.getElementById('addDoctorForm');
+        const addTrainingDataForm = document.getElementById('addTrainingDataForm');
+        const predictionForm = document.getElementById('predictionForm');
+        const predictionResult = document.getElementById('predictionResult');
+        
+        // Sidebar navigation
+        const sidebarLinks = document.querySelectorAll('.sidebar .nav-link');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Admin login
+            adminLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('adminUsername').value;
+                const password = document.getElementById('adminPassword').value;
+                
+                if (username === 'Salma' && password === '2005') {
+                    loginPage.classList.add('d-none');
+                    adminDashboard.classList.remove('d-none');
+                    showSection('addDoctor');
+                } else {
+                    alert('Invalid admin credentials!');
+                }
+            });
+            
+            // User login
+            userLoginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('userUsername').value;
+                const password = document.getElementById('userPassword').value;
+                
+                // Simple user validation (in a real app, this would check against a database)
+                if (username && password) {
+                    loginPage.classList.add('d-none');
+                    userDashboard.classList.remove('d-none');
+                } else {
+                    alert('Please enter valid credentials!');
+                }
+            });
+            
+            // Registration
+            registerBtn.addEventListener('click', function() {
+                registrationModal.show();
+            });
+            
+            registrationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('regUsername').value;
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+                
+                if (password !== confirmPassword) {
+                    alert('Passwords do not match!');
+                    return;
+                }
+                
+                // Add user to users array
+                const newUser = {
+                    id: users.length + 1,
+                    username: username,
+                    email: email,
+                    regDate: new Date().toISOString().split('T')[0],
+                    lastLogin: new Date().toISOString().split('T')[0]
+                };
+                
+                users.push(newUser);
+                alert('Registration successful! You can now login.');
+                registrationModal.hide();
+                registrationForm.reset();
+                
+                // Switch to user login tab
+                document.getElementById('user-tab').click();
+            });
+            
+            // Logout
+            adminLogout.addEventListener('click', function() {
+                adminDashboard.classList.add('d-none');
+                loginPage.classList.remove('d-none');
+                adminLoginForm.reset();
+            });
+            
+            userLogout.addEventListener('click', function() {
+                userDashboard.classList.add('d-none');
+                loginPage.classList.remove('d-none');
+                userLoginForm.reset();
+                predictionResult.classList.add('d-none');
+            });
+            
+            // Sidebar navigation
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    
+                    // Update active state
+                    sidebarLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show selected section
+                    showSection(section);
+                });
+            });
+            
+            // Add Doctor
+            addDoctorForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const doctor = {
+                    id: document.getElementById('doctorId').value,
+                    address: document.getElementById('doctorAddress').value,
+                    mobile: document.getElementById('doctorMobile').value,
+                    email: document.getElementById('doctorEmail').value,
+                    age: document.getElementById('doctorAge').value,
+                    gender: document.getElementById('doctorGender').value,
+                    specialization: document.getElementById('doctorSpecialization').value
+                };
+                
+                doctors.push(doctor);
+                alert('Doctor added successfully!');
+                addDoctorForm.reset();
+                
+                // Update doctors table if it's currently visible
+                if (!document.getElementById('viewDoctors').classList.contains('d-none')) {
+                    populateDoctorsTable();
+                }
+            });
+            
+            // Add Training Data
+            addTrainingDataForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get race values
+                const raceValues = [];
+                if (document.getElementById('raceAsian').checked) raceValues.push('Asian');
+                if (document.getElementById('raceBlack').checked) raceValues.push('Black');
+                if (document.getElementById('raceHispanic').checked) raceValues.push('Hispanic');
+                if (document.getElementById('raceOther').checked) raceValues.push('Other');
+                if (document.getElementById('raceWhite').checked) raceValues.push('White');
+                
+                // Get diabetic values
+                const diabeticValues = [];
+                if (document.getElementById('diabeticNo').checked) diabeticValues.push('No');
+                if (document.getElementById('diabeticYes').checked) diabeticValues.push('Yes');
+                if (document.getElementById('diabeticPregnancy').checked) diabeticValues.push('During pregnancy');
+                
+                const data = {
+                    bmi: document.getElementById('bmi').value,
+                    smoking: document.getElementById('smoking').value,
+                    alcoholDrinking: document.getElementById('alcoholDrinking').value,
+                    stroke: document.getElementById('stroke').value,
+                    physicalHealth: document.getElementById('physicalHealth').value,
+                    mentalHealth: document.getElementById('mentalHealth').value,
+                    diffWalking: document.getElementById('diffWalking').value,
+                    sex: document.getElementById('sex').value,
+                    ageCategory: document.getElementById('ageCategory').value,
+                    physicalActivity: document.getElementById('physicalActivity').value,
+                    genHealth: document.getElementById('genHealth').value,
+                    sleepTime: document.getElementById('sleepTime').value,
+                    asthma: document.getElementById('asthma').value,
+                    kidneyDisease: document.getElementById('kidneyDisease').value,
+                    skinCancer: document.getElementById('skinCancer').value,
+                    race: raceValues.join(', '),
+                    diabetic: diabeticValues.join(', '),
+                    target: document.getElementById('target').value
+                };
+                
+                trainingData.push(data);
+                alert('Training data added successfully!');
+                addTrainingDataForm.reset();
+                
+                // Update training data table if it's currently visible
+                if (!document.getElementById('viewTrainingData').classList.contains('d-none')) {
+                    populateTrainingDataTable();
+                }
+            });
+            
+            // Heart Disease Prediction
+            predictionForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Simple prediction algorithm (in a real app, this would use a ML model)
+                const bmi = parseFloat(document.getElementById('userBMI').value);
+                const smoking = document.getElementById('userSmoking').value;
+                const alcohol = document.getElementById('userAlcohol').value;
+                const stroke = document.getElementById('userStroke').value;
+                const physicalHealth = parseInt(document.getElementById('userPhysicalHealth').value);
+                const mentalHealth = parseInt(document.getElementById('userMentalHealth').value);
+                const diffWalking = document.getElementById('userDiffWalking').value;
+                const ageCategory = document.getElementById('userAgeCategory').value;
+                const physicalActivity = document.getElementById('userPhysicalActivity').value;
+                const genHealth = document.getElementById('userGenHealth').value;
+                
+                let riskScore = 0;
+                
+                // Calculate risk score based on factors
+                if (bmi > 30) riskScore += 2;
+                if (smoking === 'Yes') riskScore += 3;
+                if (alcohol === 'Yes') riskScore += 1;
+                if (stroke === 'Yes') riskScore += 4;
+                if (physicalHealth > 10) riskScore += 2;
+                if (mentalHealth > 10) riskScore += 1;
+                if (diffWalking === 'Yes') riskScore += 2;
+                if (ageCategory === '55-59' || ageCategory === '60-64' || 
+                    ageCategory === '65-69' || ageCategory === '70-74' || 
+                    ageCategory === '75-79' || ageCategory === '80 or older') riskScore += 3;
+                if (physicalActivity === 'No') riskScore += 2;
+                if (genHealth === 'Fair' || genHealth === 'Poor') riskScore += 2;
+                
+                // Determine risk level
+                let riskLevel, message, recommendations;
+                if (riskScore < 5) {
+                    riskLevel = 'Low Risk';
+                    message = 'Based on the information provided, you have a low risk of heart disease.';
+                    recommendations = 'Continue maintaining a healthy lifestyle with regular exercise and a balanced diet.';
+                    predictionResult.className = 'prediction-result low-risk';
+                } else if (riskScore < 10) {
+                    riskLevel = 'Moderate Risk';
+                    message = 'Based on the information provided, you have a moderate risk of heart disease.';
+                    recommendations = 'Consider consulting with a healthcare provider and making lifestyle changes to reduce your risk factors.';
+                    predictionResult.className = 'prediction-result';
+                } else {
+                    riskLevel = 'High Risk';
+                    message = 'Based on the information provided, you have a high risk of heart disease.';
+                    recommendations = 'We strongly recommend consulting with a healthcare provider for a comprehensive evaluation and personalized advice.';
+                    predictionResult.className = 'prediction-result high-risk';
+                }
+                
+                // Display result
+                predictionResult.innerHTML = `
+                    <h4>Heart Disease Risk Assessment</h4>
+                    <h3>${riskLevel}</h3>
+                    <p>${message}</p>
+                    <p><strong>Recommendations:</strong> ${recommendations}</p>
+                    <p><em>Note: This is a preliminary assessment and not a medical diagnosis. Please consult with a healthcare professional for accurate evaluation.</em></p>
+                `;
+                predictionResult.classList.remove('d-none');
+            });
+        });
+        
+        // Helper Functions
+        function showSection(sectionId) {
+            contentSections.forEach(section => {
+                section.classList.add('d-none');
+            });
+            document.getElementById(sectionId).classList.remove('d-none');
+            
+            // Populate data if needed
+            if (sectionId === 'viewUsers') {
+                populateUsersTable();
+            } else if (sectionId === 'viewDoctors') {
+                populateDoctorsTable();
+            } else if (sectionId === 'viewTrainingData') {
+                populateTrainingDataTable();
+            } else if (sectionId === 'viewFeedback') {
+                populateFeedback();
+            }
+        }
+        
+        function populateUsersTable() {
+            const tableBody = document.getElementById('usersTableBody');
+            tableBody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>${user.regDate}</td>
+                    <td>${user.lastLogin}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function populateDoctorsTable() {
+            const tableBody = document.getElementById('doctorsTableBody');
+            tableBody.innerHTML = '';
+            
+            doctors.forEach(doctor => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${doctor.id}</td>
+                    <td>${doctor.specialization}</td>
+                    <td>${doctor.email}</td>
+                    <td>${doctor.mobile}</td>
+                    <td>${doctor.age}</td>
+                    <td>${doctor.gender}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function populateTrainingDataTable() {
+            const tableBody = document.getElementById('trainingDataTableBody');
+            tableBody.innerHTML = '';
+            
+            trainingData.forEach(data => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${data.bmi}</td>
+                    <td>${data.smoking}</td>
+                    <td>${data.alcoholDrinking}</td>
+                    <td>${data.stroke}</td>
+                    <td>${data.physicalHealth}</td>
+                    <td>${data.mentalHealth}</td>
+                    <td>${data.diffWalking}</td>
+                    <td>${data.sex}</td>
+                    <td>${data.ageCategory}</td>
+                    <td>${data.target === '1' ? 'Yes' : 'No'}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        function populateFeedback() {
+            const feedbackList = document.getElementById('feedbackList');
+            feedbackList.innerHTML = '';
+            
+            if (feedback.length === 0) {
+                feedbackList.innerHTML = '<p>No feedback available.</p>';
+                return;
+            }
+            
+            feedback.forEach(item => {
+                const feedbackItem = document.createElement('div');
+                feedbackItem.className = 'card mb-3';
+                feedbackItem.innerHTML = `
+                    <div class="card-body">
+                        <h5 class="card-title">${item.user}</h5>
+                        <p class="card-text">${item.message}</p>
+                        <p class="card-text"><small class="text-muted">${item.date}</small></p>
+                    </div>
+                `;
+                feedbackList.appendChild(feedbackItem);
+            });
+        }
+    </script>
+</body>
+</html>
